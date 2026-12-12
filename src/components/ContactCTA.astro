@@ -21,17 +21,22 @@ interface Dept {
 }
 
 const catBlurb: Record<Category, string> = {
-  body: 'Massages, dhara, basti, sweda and more',
-  skin: 'Facials for a calm, glowing complexion',
-  womens: 'Private, doctor-guided care',
-  weight: 'Udwarthana and Panchakarma programmes',
+  panchakarma: 'Raktha Mokshana, Nasya, Vamana, Virechana, Basti',
+  skin: 'Face packs, Varnya and massages',
+  pain: 'Prishta Vasti, Dhara and Pinda Sweda',
+  weight: 'Udwarthana and guided programmes',
+  stress: 'Shirodhara, Shirobasti and eye care',
+  wellness: 'Massages, routine and diet guidance',
 };
 const catIcon: Record<Category, string> = {
-  body: 'M3 12c3-6 6-6 9 0s6 6 9 0',
+  panchakarma: 'M3 12c3-6 6-6 9 0s6 6 9 0',
   skin: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',
-  womens: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v4M12 18v4M2 12h4M18 12h4',
+  pain: 'M12 3v18M5 12h14M7 7l10 10M17 7L7 17',
   weight: 'M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z',
+  stress: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v4M12 18v4M2 12h4M18 12h4',
+  wellness: 'M12 21C5 16 4 9 12 3c8 6 7 13 0 18z',
 };
+const slugOf = new Map(treatments.map((t) => [t.name, t.slug]));
 const cats = Object.keys(categoryLabels) as Category[];
 
 const depts: Dept[] = [
@@ -87,7 +92,7 @@ const primaryBtn =
 const backBtn = 'text-sm font-semibold text-olive-700 transition hover:text-gold-500';
 ---
 
-<section id="contact" class="relative scroll-mt-20 overflow-hidden bg-sage-100/60 py-24" aria-labelledby="contact-title">
+<section id="contact" class="art art-bloom relative scroll-mt-20 overflow-hidden bg-sage-100/60 py-24" aria-labelledby="contact-title">
   <div class="mx-auto max-w-7xl px-6 lg:px-10">
     <div class="reveal mx-auto max-w-2xl text-center">
       <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gold-500">Visit or Book Online</p>
@@ -191,6 +196,7 @@ const backBtn = 'text-sm font-semibold text-olive-700 transition hover:text-gold
             <div data-panel="1" class="panel step-in">
               <h3 tabindex="-1" class="panel-title text-3xl font-semibold text-olive-800 outline-none">What do you need help with?</h3>
               <p class="mt-2 text-olive-700/80">Choose a department to begin.</p>
+              <p class="mt-3 rounded-xl bg-gold-300/25 px-4 py-3 text-sm leading-relaxed text-olive-800">Every visit is by prior appointment. Your request is sent straight to the doctor, and the clinic confirms your slot. Online consultation is for doctor consultations only; therapies are done at the clinic.</p>
               <div class="mt-6 grid gap-3 sm:grid-cols-2">
                 {depts.map((d) => (
                   <button
@@ -221,6 +227,7 @@ const backBtn = 'text-sm font-semibold text-olive-700 transition hover:text-gold
                     <button
                       type="button"
                       data-treat={o}
+                      data-slug={slugOf.get(o) ?? ''}
                       class="rounded-2xl border border-olive-700/15 bg-white/60 px-4 py-3.5 text-left font-medium text-olive-800 transition hover:border-gold-500 hover:bg-gold-300/20"
                     >
                       {o}
@@ -645,5 +652,16 @@ const backBtn = 'text-sm font-semibold text-olive-700 transition hover:text-gold
 
     form.addEventListener('submit', (e) => e.preventDefault());
     renderSlots();
+
+    // Deep link from a treatment card: /contact?t=slug#book jumps straight to the date step
+    const wanted = new URLSearchParams(location.search).get('t');
+    if (wanted) {
+      const target = form.querySelector<HTMLButtonElement>(`[data-treat][data-slug="${CSS.escape(wanted)}"]`);
+      const dept = target?.closest<HTMLElement>('[data-group]')?.dataset.group;
+      if (target && dept) {
+        form.querySelector<HTMLButtonElement>(`[data-dept="${CSS.escape(dept)}"]`)?.click();
+        target.click();
+      }
+    }
   }
 </script>

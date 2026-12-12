@@ -58,7 +58,7 @@ export const treatmentsView = listView({
     { key: 'description', label: 'Description', type: 'textarea' },
     { key: 'includes', label: 'Includes', type: 'list', help: 'One item per line, for example: Sarvanga (full body)' },
   ],
-  defaults: { name: 'New treatment', categories: ['body'], duration: '', description: '', includes: [] },
+  defaults: { name: 'New treatment', categories: ['panchakarma'], duration: '', description: '', includes: [] },
   starter: starterTreatments.map((t) => ({
     slug: t.slug,
     name: t.name,

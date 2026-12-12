@@ -1,0 +1,143 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import DoctorIntro from '../components/DoctorIntro.astro';
+import Testimonials from '../components/Testimonials.astro';
+import ContactCTA from '../components/ContactCTA.astro';
+import FAQ from '../components/FAQ.astro';
+import Footer from '../components/Footer.astro';
+import SchemaMarkup from '../components/SchemaMarkup.astro';
+import { site } from '../data/site';
+import { categoryPages } from '../data/categories';
+
+const trust = ['Doctor-led care', 'BAMS, MD physician', 'In-house pharmacy', 'Online consultation'];
+const steps = [
+  { n: '1', t: 'Send a booking request', d: 'Pick your therapy, date and time. It takes about a minute.' },
+  { n: '2', t: 'The doctor reviews it', d: `${site.doctor.name} receives your request and the clinic confirms your slot.` },
+  { n: '3', t: 'Visit and begin', d: 'Meet the doctor, get your personal plan and start your therapy in a calm setting.' },
+];
+---
+
+<Layout
+  title="Ayurvedic Treatment in Bengaluru | Book with Dr. Gayathri S | Esha Ayur Care"
+  description="Panchakarma, pain management, skin care, stress and weight management by Dr. Gayathri S (BAMS, MD) in Byatarayanapura, Bengaluru. Book your appointment online."
+>
+  <Fragment slot="head">
+    <SchemaMarkup includeFaq={false} />
+  </Fragment>
+
+  <Header />
+  <main>
+    <!-- Hero -->
+    <section class="art art-saffron lp-hero relative isolate overflow-hidden bg-cream-50 pb-16 pt-32 lg:pb-24 lg:pt-40" aria-labelledby="lp-title">
+      <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <span class="lp-blob left-[-10rem] top-[-6rem] h-[28rem] w-[28rem] bg-sage-300"></span>
+        <span class="lp-blob bottom-[-12rem] right-[-8rem] h-[32rem] w-[32rem] bg-sand-300" style="animation-delay:-7s"></span>
+      </div>
+      <div class="mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-10">
+        <div>
+          <p class="lp-in flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-500" style="--d:0ms">
+            <span class="font-deva text-base normal-case tracking-normal">आयुर्वेद</span>
+            <span class="h-px w-10 bg-gold-500" aria-hidden="true"></span>
+            Byatarayanapura, Bengaluru
+          </p>
+          <h1 id="lp-title" class="lp-in mt-5 font-display text-5xl font-medium leading-[1.05] text-olive-800 sm:text-6xl lg:text-7xl" style="--d:120ms">
+            Ayurvedic healing, <span class="italic text-gold-500">guided by a doctor</span>
+          </h1>
+          <p class="lp-in mt-6 max-w-xl text-lg leading-relaxed text-olive-700/90" style="--d:240ms">
+            Panchakarma, pain relief, skin, stress and weight care, planned around your body by {site.doctor.name} ({site.doctor.qualification}). Every visit is by prior appointment.
+          </p>
+          <div class="lp-in mt-9 flex flex-wrap items-center gap-4" style="--d:360ms">
+            <a href="#book" class="inline-flex items-center rounded-full bg-olive-700 px-8 py-4 font-semibold text-cream-50 shadow-lg shadow-olive-900/20 transition hover:-translate-y-0.5 hover:bg-olive-800">Request an appointment</a>
+            <a href={`tel:${site.phoneTel}`} class="inline-flex items-center rounded-full border border-olive-700/30 px-8 py-4 font-medium text-olive-800 transition hover:border-gold-500 hover:text-gold-500">Call {site.phoneDisplay}</a>
+          </div>
+          <ul class="lp-in mt-10 grid max-w-lg grid-cols-2 gap-x-6 gap-y-3 text-sm text-olive-800" style="--d:480ms">
+            {trust.map((t) => (
+              <li class="flex items-center gap-2">
+                <svg viewBox="0 0 20 20" class="h-5 w-5 flex-none text-gold-500" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10.5l4 4 8-9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="lp-in relative mx-auto w-full max-w-md" style="--d:300ms">
+          <div class="absolute -inset-4 -z-10 rounded-t-[999px] rounded-b-[2.5rem] border border-gold-400/40"></div>
+          <div class="lp-arch relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-3xl border border-gold-400/50 shadow-2xl shadow-olive-900/15">
+            <img src="/images/bg/saffron.jpg" alt="Saffron, lotus and classical Ayurvedic herbs" width="800" height="1000" class="h-full w-full object-cover" />
+          </div>
+          <div class="lp-float absolute -left-6 bottom-12 rounded-2xl border border-olive-700/10 bg-cream-50/95 px-5 py-4 shadow-xl backdrop-blur">
+            <p class="text-xs font-semibold uppercase tracking-[0.15em] text-gold-500">Online consultation</p>
+            <p class="mt-1 text-sm font-medium text-olive-800">1:30 PM to 5:30 PM</p>
+          </div>
+          <div class="lp-float absolute -right-4 top-16 rounded-2xl border border-olive-700/10 bg-cream-50/95 px-5 py-4 shadow-xl backdrop-blur" style="animation-delay:-3s">
+            <p class="text-xs font-semibold uppercase tracking-[0.15em] text-gold-500">Clinic hours</p>
+            <p class="mt-1 text-sm font-medium text-olive-800">Mon to Sat</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What we treat -->
+    <section class="art art-herbs-wash bg-sage-100/60 py-16 lg:py-24" aria-labelledby="lp-treat">
+      <div class="mx-auto max-w-7xl px-6 lg:px-10">
+        <div class="reveal mx-auto max-w-2xl text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gold-500">Our Expertise</p>
+          <h2 id="lp-treat" class="mt-3 text-4xl text-olive-800 sm:text-5xl">Care for <span class="italic text-gold-500">every need</span></h2>
+        </div>
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {categoryPages.map((c, i) => (
+            <a href={`/treatments/${c.slug}`} class="reveal group relative overflow-hidden rounded-3xl border border-olive-700/10 bg-cream-50 p-7 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-olive-900/10" style={`transition-delay:${i * 60}ms`}>
+              <span class="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-gold-300/30 transition duration-500 group-hover:scale-150" aria-hidden="true"></span>
+              <span class="relative font-display text-4xl italic text-gold-500">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="relative mt-3 text-2xl font-semibold text-olive-800">{c.label}</h3>
+              <p class="relative mt-2 text-olive-700/90">{c.blurb}</p>
+              <span class="relative mt-5 inline-flex items-center gap-2 text-sm font-semibold text-olive-700 group-hover:text-gold-500">Explore <span aria-hidden="true" class="transition group-hover:translate-x-1">&rarr;</span></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- How booking works -->
+    <section class="art art-wood-wash bg-cream-50 py-16 lg:py-24" aria-labelledby="lp-how">
+      <div class="mx-auto max-w-5xl px-6 lg:px-10">
+        <div class="reveal mx-auto max-w-2xl text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gold-500">How it works</p>
+          <h2 id="lp-how" class="mt-3 text-4xl text-olive-800 sm:text-5xl">Book in <span class="italic text-gold-500">three simple steps</span></h2>
+        </div>
+        <ol class="mt-12 grid gap-6 md:grid-cols-3">
+          {steps.map((s) => (
+            <li class="reveal rounded-3xl border border-olive-700/10 bg-white/60 p-7 text-center">
+              <span class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-olive-700 font-display text-xl text-cream-50">{s.n}</span>
+              <h3 class="mt-4 text-xl font-semibold text-olive-800">{s.t}</h3>
+              <p class="mt-2 text-olive-700/90">{s.d}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <DoctorIntro />
+    <Testimonials />
+    <ContactCTA />
+    <FAQ limit={5} />
+  </main>
+  <Footer />
+
+  <!-- Sticky call-to-action on phones -->
+  <div class="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-olive-700/10 bg-cream-50/95 p-3 backdrop-blur lg:hidden">
+    <a href="#book" class="flex-1 rounded-full bg-olive-700 py-3 text-center text-sm font-semibold text-cream-50">Request appointment</a>
+    <a href={`tel:${site.phoneTel}`} class="rounded-full border border-olive-700/30 px-5 py-3 text-sm font-semibold text-olive-800">Call</a>
+  </div>
+</Layout>
+
+<style>
+  .lp-blob { position: absolute; border-radius: 9999px; filter: blur(80px); opacity: 0.5; animation: lp-drift 18s ease-in-out infinite alternate; }
+  @keyframes lp-drift { to { transform: translate(50px, 30px) scale(1.12); } }
+  .lp-in { opacity: 0; transform: translateY(18px); animation: lp-up 0.9s ease-out forwards; animation-delay: var(--d, 0ms); }
+  @keyframes lp-up { to { opacity: 1; transform: none; } }
+  .lp-float { animation: lp-bob 6s ease-in-out infinite; }
+  @keyframes lp-bob { 50% { transform: translateY(-10px); } }
+  @media (prefers-reduced-motion: reduce) { .lp-blob, .lp-in, .lp-float { animation: none; opacity: 1; transform: none; } }
+</style>

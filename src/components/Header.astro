@@ -33,7 +33,7 @@ const linkClass = (href: string): (string | false)[] => [
           <path d="M32 16v36" stroke="#46563a" stroke-width="3" stroke-linecap="round" />
         </svg>
       </span>
-      <span class="font-display text-2xl font-semibold leading-none text-olive-800">
+      <span class="font-accent text-[1.7rem] font-semibold leading-none text-olive-800">
         Esha Ayur Care
         <span class="mt-1 block font-body text-[10px] font-semibold uppercase tracking-[0.22em] text-olive-600">Clinic &amp; Pharmacy</span>
       </span>
@@ -55,10 +55,6 @@ const linkClass = (href: string): (string | false)[] => [
                     <span class="block text-xs text-olive-600">{c.blurb}</span>
                   </a>
                 ))}
-                <a href="/pricing" class="block rounded-xl px-4 py-3 transition hover:bg-sage-100">
-                  <span class="block font-semibold text-olive-800">Price list</span>
-                  <span class="block text-xs text-olive-600">Session and package rates</span>
-                </a>
                 <a href="/treatments" class="mt-2 block rounded-xl bg-olive-700 px-4 py-2.5 text-center text-sm font-semibold text-cream-50 hover:bg-olive-800">All treatments</a>
               </div>
             </div>
@@ -89,7 +85,6 @@ const linkClass = (href: string): (string | false)[] => [
             </summary>
             <div class="ml-3 flex flex-col border-l border-gold-400/50 pl-3">
               <a href="/treatments" class="mobile-link rounded-lg px-3 py-2.5 text-olive-800 hover:bg-sage-100">All treatments</a>
-              <a href="/pricing" class="mobile-link rounded-lg px-3 py-2.5 text-olive-800 hover:bg-sage-100">Price list</a>
               {categoryPages.map((c) => (
                 <a href={`/treatments/${c.slug}`} class="mobile-link rounded-lg px-3 py-2.5 text-olive-800 hover:bg-sage-100">{c.label}</a>
               ))}

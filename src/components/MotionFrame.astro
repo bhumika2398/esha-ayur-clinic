@@ -1,0 +1,46 @@
+---
+// A "living" picture frame. If public/videos/<name>.mp4 exists it plays that clip;
+// otherwise the still frame <name>.jpg is brought to life with CSS.
+import { existsSync } from 'node:fs';
+
+interface Props {
+  name: string;
+  effect: 'butterflies' | 'water';
+  class?: string;
+}
+const { name, effect, class: cls } = Astro.props;
+const hasClip = existsSync(`public/videos/${name}.mp4`);
+const still = `/videos/${name}.jpg`;
+const flyers = Array.from({ length: 11 }, (_, i) => ({ x: (i * 41) % 92, y: (i * 29) % 88, s: 7 + ((i * 5) % 9), d: 6 + ((i * 3) % 7) }));
+---
+
+<div class:list={['frame', cls]} aria-hidden="true">
+  {hasClip ? (
+    <video class="layer" src={`/videos/${name}.mp4`} poster={still} autoplay muted loop playsinline preload="metadata"></video>
+  ) : (
+    <>
+      <div class:list={['layer', 'base', effect]} style={`background-image:url('${still}')`}></div>
+      {effect === 'water' && <div class="layer ripple" style={`background-image:url('${still}')`}></div>}
+      {effect === 'butterflies' && flyers.map((f) => (
+        <span class="fly" style={`left:${f.x}%;top:${f.y}%;width:${f.s}px;height:${f.s}px;animation-duration:${f.d}s;animation-delay:-${f.d / 2}s`}><i></i><i></i></span>
+      ))}
+    </>
+  )}
+</div>
+
+<style>
+  .frame { position: relative; overflow: hidden; background: #1f2a17; }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background-size: cover; background-position: center; }
+  .base.butterflies { animation: drift 16s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: scale(1.04); } to { transform: scale(1.18) translate(-2%, 2%); } }
+  .base.water { animation: flow 9s ease-in-out infinite alternate; }
+  @keyframes flow { from { transform: scale(1.12) translateY(-3%); } to { transform: scale(1.2) translateY(3%) skewX(1.5deg); } }
+  .ripple { opacity: 0.45; mix-blend-mode: soft-light; animation: ripple 6s ease-in-out infinite alternate; }
+  @keyframes ripple { from { transform: scale(1.35) translate(4%, 3%) skewX(-3deg); } to { transform: scale(1.25) translate(-4%, -3%) skewX(3deg); } }
+  .fly { position: absolute; display: flex; animation: wander ease-in-out infinite alternate; }
+  .fly i { width: 100%; height: 100%; background: #f1e27a; border-radius: 80% 10% 60% 40%; transform-origin: right; animation: flap 0.32s ease-in-out infinite alternate; }
+  .fly i + i { border-radius: 10% 80% 40% 60%; transform-origin: left; }
+  @keyframes flap { to { transform: scaleX(0.25); } }
+  @keyframes wander { 50% { transform: translate(30px, -26px) rotate(18deg); } to { transform: translate(-18px, -55px) rotate(-14deg); } }
+  @media (prefers-reduced-motion: reduce) { .base, .ripple, .fly, .fly i { animation: none !important; } }
+</style>

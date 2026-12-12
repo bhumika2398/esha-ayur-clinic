@@ -1,4 +1,4 @@
-import type { Category } from './treatments';
+type Category = 'body' | 'skin' | 'womens' | 'weight';
 
 export interface PriceItem {
   id: string;

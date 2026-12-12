@@ -1,61 +1,62 @@
 ---
 interface Props {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   accent?: string;
   intro?: string;
-  crumb: string;
+  crumb?: string;
 }
-const { eyebrow, title, accent, intro, crumb } = Astro.props;
+const { eyebrow, title, accent, intro } = Astro.props;
+
+interface Banner { img: string; pos?: string; light?: boolean; eyebrow?: string; title?: string; accent?: string; intro?: string }
+const banners: Record<string, Banner> = {
+  '/about': { img: 'forest', pos: 'center 76%', eyebrow: 'About Esha Ayur Care', title: 'Care rooted in', accent: 'Ayurveda', intro: 'A clinic and pharmacy in Byatarayanapura, where every plan begins with listening to you.' },
+  '/treatments': { img: 'herbs', eyebrow: 'Treatments directory', title: 'Explore every therapy', accent: 'we offer', intro: 'Doctor-led Ayurvedic care in Byatarayanapura, Bengaluru. Filter by your need and request a slot directly.' },
+  '/therapy-centre': { img: 'spa-wood', eyebrow: 'Therapy centre', title: 'A quiet room to', accent: 'restore', intro: 'Warm oils, fresh herbs and unhurried care, given by appointment after a consultation.' },
+  '/contact': { img: 'candle', eyebrow: 'Book a visit', title: 'Healing begins with', accent: 'one request', intro: 'Choose a therapy, a date and a time. Your request goes to the doctor and the clinic confirms your slot.' },
+  '/testimonials': { img: 'bloom', pos: 'center 38%', light: true, eyebrow: 'Patient voices', title: 'In our patients’', accent: 'words', intro: 'What it feels like to be cared for, slowly and personally.' },
+  '/faq': { img: 'forest', pos: 'center 72%', eyebrow: 'Good to know', title: 'Questions,', accent: 'answered simply', intro: 'Timings, booking, therapies and the pharmacy, before you visit.' },
+  '/privacy': { img: 'herbs', eyebrow: 'Your trust', intro: 'How the details you share with the clinic are handled.' },
+  '/treatments/panchakarma': { img: 'forest', pos: 'center 30%' },
+  '/treatments/skin-care': { img: 'bloom', pos: 'center 22%', light: true },
+  '/treatments/pain-management': { img: 'candle' },
+  '/treatments/weight-management': { img: 'herbs' },
+  '/treatments/stress-management': { img: 'forest', pos: 'center 78%' },
+  '/treatments/wellness-lifestyle': { img: 'spa-wood' },
+};
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const b = banners[path] ?? { img: 'herbs' };
+const head = b.title ?? title;
+const tail = b.title ? b.accent : accent;
 ---
 
-<section class="relative isolate overflow-hidden bg-cream-50 px-6 pb-8 pt-32 text-center">
-  <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-    <span class="ph-blob left-[-8rem] top-[-8rem] h-96 w-96 bg-sage-300"></span>
-    <span class="ph-blob bottom-[-10rem] right-[-6rem] h-96 w-96 bg-sand-300" style="animation-delay:-6s"></span>
+<section class:list={['banner', b.light ? 'is-light' : 'is-dark']} aria-labelledby="page-title">
+  <div class="banner-img" style={`background-image:url('/images/bg/${b.img}.jpg');background-position:${b.pos ?? 'center'}`} aria-hidden="true"></div>
+  <div class="banner-veil" aria-hidden="true"></div>
+  <div class="relative mx-auto flex w-full max-w-7xl flex-col justify-end px-6 pb-12 pt-32 lg:px-10">
+    <div class="banner-copy">
+      <p class="banner-eyebrow">{b.eyebrow ?? eyebrow}</p>
+      <h1 id="page-title" class="banner-title">{head} {tail && <span class="italic">{tail}</span>}</h1>
+      <p class="banner-intro">{b.intro ?? intro}</p>
+    </div>
   </div>
-
-  <nav aria-label="Breadcrumb" class="ph-in mb-6" style="--d:0ms">
-    <ol class="flex items-center justify-center gap-2 text-sm text-olive-600">
-      <li><a href="/" class="hover:text-gold-500">Home</a></li>
-      <li aria-hidden="true">/</li>
-      <li aria-current="page" class="font-medium text-olive-800">{crumb}</li>
-    </ol>
-  </nav>
-
-  <p class="ph-in text-xs font-semibold uppercase tracking-[0.2em] text-gold-500" style="--d:100ms">{eyebrow}</p>
-  <h1 class="ph-in mx-auto mt-3 max-w-3xl text-5xl font-semibold text-olive-800 sm:text-6xl" style="--d:200ms">
-    {title}{accent && <span class="italic text-gold-500"> {accent}</span>}
-  </h1>
-  {intro && (
-    <p class="ph-in mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-olive-700/90" style="--d:320ms">{intro}</p>
-  )}
-  <div class="ph-in mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-gold-500 to-transparent" style="--d:420ms" aria-hidden="true"></div>
 </section>
 
 <style>
-  .ph-blob {
-    position: absolute;
-    border-radius: 9999px;
-    filter: blur(70px);
-    opacity: 0.5;
-    animation: ph-drift 18s ease-in-out infinite alternate;
-  }
-  @keyframes ph-drift {
-    from { transform: translate(0, 0) scale(1); }
-    to   { transform: translate(50px, 30px) scale(1.12); }
-  }
-  .ph-in {
-    opacity: 0;
-    transform: translateY(16px);
-    animation: ph-fade 0.8s ease-out forwards;
-    animation-delay: var(--d, 0ms);
-  }
-  @keyframes ph-fade {
-    to { opacity: 1; transform: none; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ph-blob { animation: none; }
-    .ph-in { opacity: 1; transform: none; animation: none; }
-  }
+  .banner { position: relative; isolation: isolate; display: flex; min-height: 28rem; overflow: hidden; }
+  .is-dark { --fg: #f8f3e8; --hi: #e0c887; --veil: 20, 25, 15; }
+  .is-light { --fg: #2b3524; --hi: #7a5c14; --veil: 248, 243, 232; }
+  .banner-img { position: absolute; inset: 0; z-index: -2; background-size: cover; animation: push 22s ease-in-out infinite alternate; }
+  @keyframes push { to { transform: scale(1.08); } }
+  .banner-veil { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(var(--veil), 0.92) 0%, rgba(var(--veil), 0.72) 42%, rgba(var(--veil), 0.08) 75%); }
+  @media (max-width: 767px) { .banner-veil { background: rgba(var(--veil), 0.78); } }
+  .banner-copy { max-width: 40rem; color: var(--fg); animation: up 0.9s ease-out both; }
+  @keyframes up { from { opacity: 0; transform: translateY(24px); } }
+  .banner-eyebrow { display: flex; align-items: center; gap: 1rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--hi); }
+  .banner-eyebrow::before { content: ''; width: 2.5rem; height: 2px; background: currentColor; }
+  .banner-title { margin-top: 1rem; font-family: var(--font-display); font-weight: 600; font-size: clamp(2.7rem, 5.6vw, 4.5rem); line-height: 1.05; }
+  .banner-title span { color: var(--hi); }
+  .banner-intro { margin-top: 1.25rem; max-width: 34rem; font-size: 1.1rem; line-height: 1.65; }
+  @media (prefers-reduced-motion: reduce) { .banner-img, .banner-copy { animation: none; } }
 </style>

@@ -1,4 +1,4 @@
-import { treatments as starterTreatments } from '../data/treatments';
+import { treatments as starterTreatments, categoryLabels } from '../data/treatments';
 import type { Treatment, Category } from '../data/treatments';
 import { faqs as starterFaqs } from '../data/faqs';
 import type { Faq } from '../data/faqs';
@@ -50,7 +50,9 @@ function fetchTable(table: string): Promise<any[] | null> {
 
 export async function getTreatments(): Promise<Treatment[]> {
   const rows = await fetchTable('treatments');
-  if (!rows || rows.length === 0) return starterTreatments;
+  const valid = new Set(Object.keys(categoryLabels));
+  // Old rows saved under previous category names are ignored so the new structure always shows
+  if (!rows || rows.length === 0 || rows.some((r) => !(r.categories ?? []).every((c: string) => valid.has(c)))) return starterTreatments;
   return rows.map((r) => ({
     slug: r.slug,
     name: r.name,

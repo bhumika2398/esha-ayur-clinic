@@ -1,14 +1,10 @@
 ---
-import { getTreatments, getPriceItems } from '../lib/content';
-import { linkedPrices, fromPrice, formatINR } from '../lib/pricing';
+import { getTreatments } from '../lib/content';
 import { site } from '../data/site';
 
 const treatments = await getTreatments();
-// "From" price per treatment (only when prices are shown). The linking rule is explained in src/lib/pricing.ts.
-const priceItems = site.showPrices ? await getPriceItems() : [];
-const fromOf = (t: (typeof treatments)[number]): number | null => fromPrice(linkedPrices(t, priceItems));
 
-const wanted = ['abhyanga', 'shirodhara', 'pinda-sweda', 'panchakarma', 'navara-facial', 'udwarthana'];
+const wanted = ['abhyanga', 'shirodhara', 'local-basti', 'basti', 'varnya', 'udwarthana'];
 const featured = wanted
   .map((s) => treatments.find((t) => t.slug === s))
   .filter((t): t is NonNullable<typeof t> => Boolean(t));
@@ -19,7 +15,7 @@ const firstSentence = (text: string): string => {
 };
 ---
 
-<section class="bg-sage-100/60 py-10 lg:py-14" aria-labelledby="featured-title">
+<section class="art art-wood-wash bg-sage-100/60 py-10 lg:py-14" aria-labelledby="featured-title">
   <div class="mx-auto max-w-7xl px-6 lg:px-10">
     <div class="reveal mx-auto max-w-2xl text-center">
       <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gold-500">Popular Therapies</p>
@@ -45,7 +41,6 @@ const firstSentence = (text: string): string => {
               <p class="mt-2 text-sm leading-relaxed text-olive-700/90">{firstSentence(t.description)}</p>
               <span class="mt-auto flex items-center justify-between gap-3 pt-4 text-sm font-semibold text-olive-700 group-hover:text-gold-500">
                 <span>Learn more <span aria-hidden="true">&rarr;</span></span>
-                {fromOf(t) && <span class="rounded-full bg-gold-300/40 px-3 py-1 text-xs text-olive-800">From {formatINR(fromOf(t) as number)}</span>}
               </span>
             </div>
           </a>

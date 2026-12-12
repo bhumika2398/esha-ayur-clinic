@@ -1,8 +1,10 @@
 ---
 import { site } from '../data/site';
-import { getDoctor } from '../lib/content';
+import { getDoctor, getGallery } from '../lib/content';
+import Icon from './Icon.astro';
 
 const doctor = await getDoctor();
+const portrait = (await getGallery('doctor'))[0]?.image ?? '/images/clinic/dr-gayathri.jpg';
 
 const defaultBio = [
   `${doctor.name} leads ${site.name} in Byatarayanapura, Bengaluru, and sees patients at the clinic and online.`,
@@ -21,18 +23,23 @@ const facts = [
 ].filter((f) => f.value);
 
 const themes = [
-  { title: 'Listens patiently', text: 'Patients often mention that she listens patiently and never rushes the conversation.' },
-  { title: 'Looks at the root cause', text: 'Patients often mention that she looks at the whole picture, not only the symptoms.' },
-  { title: 'Explains clearly', text: 'Patients often mention clear explanations, and quick answers to questions on WhatsApp.' },
-  { title: 'Cares for the family', text: 'Patients often mention that the whole family, including children, is looked after with care.' },
+  { icon: 'ear' as const, title: 'Listens patiently', text: 'Patients often mention that she listens patiently and never rushes the conversation.' },
+  { icon: 'roots' as const, title: 'Looks at the root cause', text: 'Patients often mention that she looks at the whole picture, not only the symptoms.' },
+  { icon: 'chat' as const, title: 'Explains clearly', text: 'Patients often mention clear explanations, and quick answers to questions on WhatsApp.' },
+  { icon: 'family' as const, title: 'Cares for the family', text: 'Patients often mention that the whole family, including children, is looked after with care.' },
 ];
 ---
 
-<section id="doctor" class="relative scroll-mt-20 bg-sand-100/60 py-10 lg:py-14" aria-labelledby="doctor-title">
+<section id="doctor" class="art art-herbs-wash relative scroll-mt-20 bg-sand-100/60 py-10 lg:py-14" aria-labelledby="doctor-title">
   <div class="mx-auto max-w-7xl px-6 lg:px-10">
-    <div class="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12">
+    <div class="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <figure class="reveal mx-auto w-full max-w-sm self-start">
+        <div class="aspect-[4/5] overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#e9e2cc] to-[#d9d6bd] shadow-2xl shadow-olive-900/15">
+          <img src={portrait} alt={`${doctor.name}, Ayurvedic physician at ${site.name}, Bengaluru`} width="800" height="1000" decoding="async" class="h-full w-full object-cover" />
+        </div>
+      </figure>
       <!-- 1. Bio -->
-      <div>
+      <div class="self-center">
         <p class="reveal text-xs font-semibold uppercase tracking-[0.2em] text-gold-500">{doctor.title ?? 'The doctor'}</p>
         <h2 id="doctor-title" class="reveal mt-3 text-3xl font-semibold text-olive-800 sm:text-4xl" style="transition-delay:80ms">
           About <span class="italic text-gold-500">{doctor.name}</span>
@@ -47,28 +54,28 @@ const themes = [
             ))}
           </ul>
         )}
-      </div>
 
       <!-- 2. Facts -->
-      {facts.length > 0 && (
-        <dl class="reveal grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1" style="transition-delay:200ms">
-          {facts.map((f) => (
-            <div class="rounded-2xl border border-olive-700/10 bg-cream-50 p-5">
-              <dt class="text-xs font-semibold uppercase tracking-[0.15em] text-olive-600">{f.label}</dt>
-              <dd class="mt-1 font-medium text-olive-800">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+        {facts.length > 0 && (
+          <dl class="reveal mt-8 grid gap-x-8 sm:grid-cols-2">
+            {facts.map((f) => (
+              <div class="border-t border-olive-700/15 py-4">
+                <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-gold-500">{f.label}</dt>
+                <dd class="mt-1 font-medium text-olive-800">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
     </div>
 
     <!-- 3. Themes from patient reviews -->
-    <div class="mt-10">
+    <div class="mt-20 text-center">
       <h3 class="reveal text-2xl font-semibold text-olive-800">How patients describe her</h3>
-      <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {themes.map((t, i) => (
-          <article class="reveal rounded-2xl border border-olive-700/10 bg-cream-50 p-5 shadow-sm" style={`transition-delay:${i * 80}ms`}>
-            <span class="mb-3 block h-9 w-7 rounded-t-full rounded-b-md border border-gold-400/60 bg-gradient-to-b from-sage-100 to-sand-100" aria-hidden="true"></span>
+          <article class="reveal rounded-3xl bg-cream-50 px-6 py-8" style={`transition-delay:${i * 80}ms`}>
+            <span class="mx-auto mb-5 grid h-14 w-14 place-items-center rounded-full border border-gold-400/50 text-olive-700"><Icon name={t.icon} /></span>
             <p class="font-display text-lg font-semibold text-olive-800">{t.title}</p>
             <p class="mt-1.5 text-sm leading-relaxed text-olive-700">{t.text}</p>
           </article>

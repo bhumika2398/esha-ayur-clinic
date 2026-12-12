@@ -23,7 +23,7 @@ const { page } = Astro.props;
   <Header />
   <main>
     <PageHeader eyebrow="Our Treatments" title={page.title} accent={page.accent} intro={page.intro} crumb={page.label} />
-    <Treatments category={page.key} />
+    <Treatments category={page.key} intro={page.intro} />
     <CTABand />
   </main>
   <Footer />

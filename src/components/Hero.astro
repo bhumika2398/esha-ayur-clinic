@@ -36,6 +36,13 @@ const scenes = ['hero-1', 'hero-2'];
   <div class="top-band" aria-hidden="true"></div>
   <div class="light" aria-hidden="true"></div>
 
+  <!-- Cinematic layers: light rays, depth particles (canvas), grain and a letterbox that opens on load -->
+  <div class="rays" aria-hidden="true"></div>
+  <canvas class="fx" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="bar bar-t" aria-hidden="true"></div>
+  <div class="bar bar-b" aria-hidden="true"></div>
+
   <div class="relative z-10 mx-auto flex min-h-[92svh] max-w-7xl items-end px-6 pb-14 pt-28 md:items-center lg:px-10">
     <div class="copy max-w-2xl">
       <p class="eyebrow fade flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em]" style="--d:100ms">
@@ -193,6 +200,51 @@ const scenes = ['hero-1', 'hero-2'];
     opacity: var(--light);
     transform: translate(calc(var(--lx) * 1px), calc(var(--ly) * 1px));
     will-change: transform;
+  }
+
+  /* ---------- Cinematic layers ---------- */
+  .fx { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+  .rays {
+    position: absolute; inset: -20% -10%; z-index: 3; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.9;
+    background:
+      repeating-linear-gradient(105deg, rgba(255, 236, 190, 0) 0 70px, rgba(255, 236, 190, 0.35) 110px, rgba(255, 236, 190, 0) 170px);
+    -webkit-mask-image: linear-gradient(to bottom left, #000 0%, transparent 70%);
+    mask-image: linear-gradient(to bottom left, #000 0%, transparent 70%);
+    transform: translateX(calc(var(--px) * 2px));
+    animation: rays 14s ease-in-out infinite alternate;
+  }
+  @keyframes rays { from { transform: translateX(-30px) skewX(-4deg); opacity: 0.55; } to { transform: translateX(30px) skewX(2deg); opacity: 0.95; } }
+  .grain {
+    position: absolute; inset: -50%; z-index: 5; pointer-events: none; opacity: 0.16; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .16  0 0 0 0 .1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain 0.9s steps(6) infinite;
+  }
+  @keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); } }
+  .bar { position: absolute; left: 0; right: 0; z-index: 7; height: 14svh; background: #14190f; pointer-events: none; }
+  .bar-t { top: 0; animation: bar-up 1.8s cubic-bezier(0.7, 0, 0.2, 1) 0.2s forwards; }
+  .bar-b { bottom: 0; animation: bar-down 1.8s cubic-bezier(0.7, 0, 0.2, 1) 0.2s forwards; }
+  @keyframes bar-up { to { transform: translateY(-100%); } }
+  @keyframes bar-down { to { transform: translateY(100%); } }
+
+  /* Slow push-in, like a lens on a dolly */
+  .media { animation: dolly 26s ease-in-out infinite alternate; }
+  @keyframes dolly { to { scale: 1.08; } }
+
+  /* Spotlight: the veil thins out around the cursor so the scene "opens" where you look */
+  .veil-1, .veil-2 {
+    -webkit-mask-image: radial-gradient(circle 300px at calc(var(--lx) * 1px) calc(var(--ly) * 1px), rgba(0, 0, 0, calc(1 - var(--light) * 0.62)) 0%, #000 100%);
+    mask-image: radial-gradient(circle 300px at calc(var(--lx) * 1px) calc(var(--ly) * 1px), rgba(0, 0, 0, calc(1 - var(--light) * 0.62)) 0%, #000 100%);
+  }
+  /* The headline block leans gently toward the cursor */
+  .copy {
+    transform: perspective(1100px) rotateY(calc(var(--px) * 0.16deg)) rotateX(calc(var(--py) * -0.14deg));
+    transform-style: preserve-3d;
+  }
+  @media (max-width: 767px) { .bar { height: 7svh; } .grain { opacity: 0.1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .rays, .grain, .media { animation: none; }
+    .bar, .fx { display: none; }
+    .copy { transform: none; }
   }
 
   /* Entrance animations */
@@ -398,5 +450,183 @@ const scenes = ['hero-1', 'hero-2'];
 
     play(videos[0]);
     sync();
+  }
+</script>
+
+
+<script>
+  const hero = document.getElementById('hero') as HTMLElement | null;
+  const cv = hero?.querySelector<HTMLCanvasElement>('canvas.fx') ?? null;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (hero && cv && !calm) {
+    const ctx = cv.getContext('2d')!;
+    const small = window.matchMedia('(max-width: 767px)').matches;
+    const N = small ? 14 : 34;
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    let mx = 0.5;
+    let my = 0.5;
+    let px = -999;
+    let py = -999;
+    let lastDrop = { x: -999, y: -999, t: 0 };
+    let raf = 0;
+    let on = true;
+
+    // Leaf outline (tulsi / neem style) and a golden dust speck
+    const leaf = new Path2D('M0 -1 C0.62 -0.5 0.62 0.45 0 1 C-0.62 0.45 -0.62 -0.5 0 -1 Z');
+    const vein = new Path2D('M0 -0.85 L0 0.9');
+    const cols = [
+      ['#5a6b4a', '#8a9b6c'],
+      ['#46563a', '#a3b186'],
+      ['#7a8f55', '#c9d3a8'],
+      ['#b8963f', '#e8d08a'],
+    ];
+
+    type P = { x: number; y: number; z: number; r: number; vr: number; s: number; vx: number; vy: number; c: string[]; dust: boolean; ph: number; kx: number; ky: number };
+    const parts: P[] = [];
+    const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
+    const spawn = (p?: P, fromBottom = false): P => {
+      const q = p ?? ({} as P);
+      q.z = rnd(0.15, 1);
+      q.dust = Math.random() < 0.45;
+      q.s = q.dust ? rnd(1.2, 3.2) : rnd(10, 26);
+      q.x = Math.random();
+      q.y = fromBottom ? 1.1 : Math.random();
+      q.r = rnd(0, 6.28);
+      q.vr = rnd(-0.5, 0.5) * (q.dust ? 0 : 1);
+      q.vx = rnd(-0.01, 0.02);
+      q.vy = -rnd(0.012, 0.035) * (0.5 + q.z);
+      q.c = cols[(Math.random() * cols.length) | 0];
+      q.ph = rnd(0, 6.28);
+      q.kx = 0;
+      q.ky = 0;
+      return q;
+    };
+    for (let i = 0; i < N; i++) parts.push(spawn());
+
+    type R = { x: number; y: number; r: number; a: number; big: boolean };
+    const ripples: R[] = [];
+    const drop = (x: number, y: number, big = false): void => { ripples.push({ x, y, r: 4, a: big ? 0.9 : 0.6, big }); if (ripples.length > 14) ripples.shift(); };
+
+    function resize(): void {
+      const r = hero!.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = r.width;
+      H = r.height;
+      cv!.width = W * dpr;
+      cv!.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    hero.addEventListener('pointermove', (e: PointerEvent) => {
+      const r = hero.getBoundingClientRect();
+      px = e.clientX - r.left;
+      py = e.clientY - r.top;
+      mx = px / r.width;
+      my = py / r.height;
+      const now = performance.now();
+      if (Math.hypot(px - lastDrop.x, py - lastDrop.y) > 110 && now - lastDrop.t > 140) {
+        drop(px, py);
+        lastDrop = { x: px, y: py, t: now };
+      }
+    });
+    hero.addEventListener('pointerleave', () => { px = -999; py = -999; mx = 0.5; my = 0.5; });
+    hero.addEventListener('pointerdown', (e: PointerEvent) => {
+      const r = hero.getBoundingClientRect();
+      drop(e.clientX - r.left, e.clientY - r.top, true);
+    });
+
+    let t0 = performance.now();
+    function draw(now: number): void {
+      raf = requestAnimationFrame(draw);
+      const dt = Math.min((now - t0) / 1000, 0.05);
+      t0 = now;
+      ctx.clearRect(0, 0, W, H);
+
+      // Oil ripples: flattened rings, as if the hero were a still pool seen at an angle
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const q = ripples[i];
+        q.r += (q.big ? 150 : 90) * dt;
+        q.a -= (q.big ? 0.38 : 0.5) * dt;
+        if (q.a <= 0) { ripples.splice(i, 1); continue; }
+        for (let k = 0; k < 3; k++) {
+          const rr = q.r - k * 14;
+          if (rr <= 2) continue;
+          ctx.beginPath();
+          ctx.ellipse(q.x, q.y, rr, rr * 0.38, 0, 0, 6.283);
+          ctx.strokeStyle = `rgba(201,165,74,${(q.a * (1 - k * 0.3)).toFixed(3)})`;
+          ctx.lineWidth = 1.6 - k * 0.4;
+          ctx.stroke();
+        }
+      }
+
+      // Leaves & dust at different depths. Near = big, sharp and strongly parallaxed; far = small and soft.
+      for (const p of parts) {
+        p.ph += dt * (0.6 + p.z);
+        p.x += (p.vx + Math.sin(p.ph) * 0.006) * dt * (0.6 + p.z);
+        p.y += p.vy * dt;
+        p.r += p.vr * dt;
+        if (p.y < -0.12 || p.x < -0.1 || p.x > 1.1) spawn(p, true);
+
+        let ox = (0.5 - mx) * 70 * p.z;
+        let oy = (0.5 - my) * 40 * p.z;
+        const sx = p.x * W + ox + p.kx;
+        const sy = p.y * H + oy + p.ky;
+        // Cursor stirs the air: push particles away, then ease back
+        const dx = sx - px;
+        const dy = sy - py;
+        const d = Math.hypot(dx, dy);
+        if (d < 190 && d > 0.1) {
+          const f = (1 - d / 190) * 120 * dt * (0.4 + p.z);
+          p.kx += (dx / d) * f;
+          p.ky += (dy / d) * f;
+          p.r += (dx > 0 ? 1 : -1) * dt * 3 * (1 - d / 190);
+        }
+        p.kx *= 0.97;
+        p.ky *= 0.97;
+
+        const size = p.s * (0.45 + p.z * 0.9);
+        const alpha = 0.25 + p.z * 0.6;
+        ctx.save();
+        ctx.translate(sx, sy);
+        if (p.dust) {
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.fillStyle = '#e8d08a';
+          ctx.shadowColor = '#e0c887';
+          ctx.shadowBlur = 8 * p.z;
+          ctx.beginPath();
+          ctx.arc(0, 0, size, 0, 6.283);
+          ctx.fill();
+        } else {
+          ctx.rotate(p.r);
+          // fake a 3D flip by squashing along one axis
+          ctx.scale(size * (0.45 + Math.abs(Math.cos(p.r * 0.7 + p.ph)) * 0.55), size);
+          ctx.globalAlpha = alpha;
+          const g = ctx.createLinearGradient(0, -1, 0, 1);
+          g.addColorStop(0, p.c[1]);
+          g.addColorStop(1, p.c[0]);
+          ctx.fillStyle = g;
+          if (p.z < 0.35 || p.z > 0.92) ctx.filter = `blur(${p.z > 0.92 ? 2.5 : 1.5}px)`;
+          ctx.fill(leaf);
+          ctx.filter = 'none';
+          ctx.strokeStyle = 'rgba(255,255,240,0.35)';
+          ctx.lineWidth = 0.06;
+          ctx.stroke(vein);
+        }
+        ctx.restore();
+      }
+    }
+
+    const start = (): void => { if (!raf && on) { t0 = performance.now(); raf = requestAnimationFrame(draw); } };
+    const stop = (): void => { cancelAnimationFrame(raf); raf = 0; };
+    new IntersectionObserver((e) => { on = e[0].isIntersecting; on ? start() : stop(); }).observe(hero);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    // A first drop so visitors see what hovering does
+    setTimeout(() => drop(W * 0.68, H * 0.58), 2200);
+    start();
   }
 </script>

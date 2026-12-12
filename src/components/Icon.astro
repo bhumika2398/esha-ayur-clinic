@@ -1,0 +1,19 @@
+---
+// One consistent, fine-line icon set (24px grid, 1.4 stroke)
+const paths = {
+  stethoscope: 'M5 3H4v5a5 5 0 0010 0V3h-1M9 13v3a5 5 0 0010 0v-2M19 14a2 2 0 100-4 2 2 0 000 4z',
+  leaf: 'M5 19C4 9 11 4 20 4c0 9-5 16-15 15zM5 19c3-6 6-8 10-10',
+  mortar: 'M4 11h16a8 8 0 01-16 0zM8 21h8M12 19v2M13 11l5-8 2 1.5-4 6.5',
+  video: 'M3 7a2 2 0 012-2h9a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM16 10l5-3v10l-5-3',
+  flower: 'M12 20c-5 0-9-3-9-8 4 0 7 2 9 5 2-3 5-5 9-5 0 5-4 8-9 8zM12 17c-3-3-3-9 0-13 3 4 3 10 0 13z',
+  pin: 'M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
+  ear: 'M6 9a6 6 0 1112 0c0 4-4 4.5-4 8a3 3 0 01-6 0M9 9a3 3 0 016 0c0 2-2 2-2 4',
+  roots: 'M12 3v9M12 12c0 3-3 3-4 9M12 12c0 3 3 3 4 9M12 15v6M12 8c-4 0-5-2-5-4 3 0 5 1 5 4zM12 8c4 0 5-2 5-4-3 0-5 1-5 4z',
+  chat: 'M20 12a8 8 0 01-11.6 7.1L4 20l1-4A8 8 0 1120 12zM9 11h6M9 14h4',
+  family: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20v-1a6 6 0 0112 0v1M17 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM17 14a4 4 0 014 4v2',
+};
+interface Props { name: keyof typeof paths; class?: string }
+const { name, class: cls = 'h-6 w-6' } = Astro.props;
+---
+
+<svg viewBox="0 0 24 24" class={cls} fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>

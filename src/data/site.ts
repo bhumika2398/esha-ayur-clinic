@@ -26,7 +26,7 @@ const defaults: SiteConfig = {
   url: 'https://www.example.com', // replace with your real domain later
   defaultTitle: 'Esha Ayur Care | Ayurvedic Clinic in Bengaluru',
   defaultDescription:
-    'Authentic Ayurvedic treatments in Byatarayanapura, Bengaluru by Dr. Gayathri S (BAMS, MD). Abhyanga, Shirodhara, Panchakarma, skin and women\'s care, plus online consultation.',
+    'Authentic Ayurvedic treatments in Byatarayanapura, Bengaluru by Dr. Gayathri S (BAMS, MD). Abhyanga, Shirodhara, Panchakarma, skin care, pain and stress management, plus online consultation.',
 
   doctor: {
     name: 'Dr. Gayathri S',
