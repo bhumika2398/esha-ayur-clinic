@@ -42,7 +42,7 @@ export const treatments: Treatment[] = [
     slug: 'nasya',
     name: 'Nasya',
     categories: ['panchakarma'],
-    image: img('body-treatments', 'nasya-dhumapana'),
+    image: '/images/treatments/nasya.jpg',
     duration: '30 min',
     description:
       'Medicated oil drops are applied through the nose, followed by herbal inhalation. Traditionally used to support clear breathing, the sinuses and the head and neck region.',
@@ -52,7 +52,7 @@ export const treatments: Treatment[] = [
     slug: 'vamana',
     name: 'Vamana',
     categories: ['panchakarma'],
-    image: '/images/body-treatments/vamana.jpg',
+    image: '/images/treatments/vamana.jpg',
     duration: 'Programme as advised',
     description:
       'A classical Panchakarma therapeutic cleansing, planned and supervised by the doctor after full assessment and preparation.',
@@ -62,8 +62,7 @@ export const treatments: Treatment[] = [
     slug: 'virechana',
     name: 'Virechana',
     categories: ['panchakarma'],
-    image: '',
-    icon: 'intestine',
+    image: '/images/treatments/virechana.jpg',
     duration: 'Programme as advised',
     description:
       'A classical Panchakarma cleansing of the digestive tract through medicated purgation, performed under strict medical supervision after preparation and only once the doctor confirms your suitability.',
@@ -73,7 +72,7 @@ export const treatments: Treatment[] = [
     slug: 'basti',
     name: 'Basti',
     categories: ['panchakarma'],
-    image: img('body-treatments', 'local-basti'),
+    image: '/images/treatments/basti.jpg',
     duration: 'Programme as advised',
     description:
       'Medicated oils and herbal decoctions given as a therapeutic enema, regarded in Ayurveda as one of the most important Panchakarma therapies. Always planned individually by the doctor.',
@@ -105,7 +104,7 @@ export const treatments: Treatment[] = [
     slug: 'skin-massage',
     name: 'Skin & Face Massage',
     categories: ['skin', 'wellness'],
-    image: img('body-treatments', 'abhyanga'),
+    image: '/images/treatments/skin-massage.jpg',
     duration: '30 min to 1 hr',
     description:
       'Gentle massages with herbal oils for the face and body. Traditionally used to support soft, healthy-looking skin and a relaxed, rested face.',
@@ -117,7 +116,7 @@ export const treatments: Treatment[] = [
     slug: 'abhyanga',
     name: 'Abhyanga (Ayurvedic Oil Massage)',
     categories: ['pain', 'wellness'],
-    image: img('body-treatments', 'abhyanga'),
+    image: '/images/treatments/abhyanga.jpg',
     duration: '20 min to 1 hr 15 min',
     description:
       'A warm, medicated-oil massage with long, rhythmic strokes, one of the foundations of Ayurvedic care. Traditionally used to relax tired muscles, calm the nervous system and support restful sleep.',
@@ -137,7 +136,7 @@ export const treatments: Treatment[] = [
     slug: 'local-basti',
     name: 'Local Basti (Prishta Vasti)',
     categories: ['pain'],
-    image: img('body-treatments', 'local-basti'),
+    image: '/images/treatments/local-basti.jpg',
     duration: '45 min',
     description:
       'Warm medicated oil is held in a small reservoir of dough over the back, neck or knee. This focused treatment is traditionally used to support comfort and mobility in the spine and joints.',
@@ -147,7 +146,7 @@ export const treatments: Treatment[] = [
     slug: 'body-dhara',
     name: 'Dhara (Full & Half Body Streams)',
     categories: ['pain'],
-    image: img('body-treatments', 'body-dhara'),
+    image: '/images/treatments/body-dhara.jpg',
     duration: '30 min to 1 hr',
     description:
       'A continuous, rhythmic stream of warm medicated milk, buttermilk, herbal decoction or fermented liquid is poured over the body. The liquid is chosen by the doctor to suit your needs.',
@@ -157,7 +156,7 @@ export const treatments: Treatment[] = [
     slug: 'swedana',
     name: 'Swedana (Herbal Sudation)',
     categories: ['pain'],
-    image: img('body-treatments', 'swedana'),
+    image: '/images/treatments/swedana.jpg',
     duration: '30 to 45 min',
     description:
       'Gentle, controlled heat from warm sand or heated bricks is applied to the body. Traditionally used to relax stiff muscles, support circulation and prepare the body for other therapies.',
@@ -167,7 +166,7 @@ export const treatments: Treatment[] = [
     slug: 'navara-theppu',
     name: 'Navara Theppu',
     categories: ['pain'],
-    image: img('body-treatments', 'navara-theppu'),
+    image: '/images/treatments/navara-theppu.jpg',
     duration: '45 min',
     description:
       'A warm paste made from Navara rice and herbs is applied over the body area. Traditionally used to nourish tissues and support strength and comfort.',
@@ -179,7 +178,7 @@ export const treatments: Treatment[] = [
     slug: 'udwarthana',
     name: 'Udwarthana (Herbal Powder Massage)',
     categories: ['weight'],
-    image: img('weight-management', 'udwarthana'),
+    image: '/images/treatments/udwarthana.jpg',
     duration: '45 min to 1 hr 15 min',
     description:
       'A vigorous, upward massage using dry herbal powders, followed by steam. Traditionally used to support healthy weight management, firmer-feeling skin and improved circulation.',
@@ -191,7 +190,7 @@ export const treatments: Treatment[] = [
     slug: 'shirodhara',
     name: 'Shirodhara & Shirobasti',
     categories: ['stress'],
-    image: img('body-treatments', 'shirodhara'),
+    image: '/images/treatments/shirodhara.jpg',
     duration: '45 min to 1 hr',
     description:
       'A steady stream of warm liquid flows over the forehead (Shirodhara), or the head is bathed in a soothing oil pool (Shirobasti). Traditionally chosen to quiet a busy mind, ease stress and support deeper sleep.',
@@ -201,7 +200,7 @@ export const treatments: Treatment[] = [
     slug: 'netra-tarpana',
     name: 'Netra Tarpana (Eye Care)',
     categories: ['stress', 'wellness'],
-    image: img('body-treatments', 'netra-tarpana'),
+    image: '/images/treatments/netra-tarpana.jpg',
     duration: '45 min',
     description:
       'Medicated ghee is held gently around the eyes in a dough ring. Traditionally used to refresh tired eyes, and popular with people who spend long hours on screens.',
@@ -213,7 +212,7 @@ export const treatments: Treatment[] = [
     slug: 'lifestyle-guidance',
     name: 'Ayurvedic Lifestyle Guidance',
     categories: ['wellness'],
-    image: img('therapy-centre', 'therapy-room'),
+    image: '/images/treatments/lifestyle-guidance.jpg',
     duration: 'Part of your consultation',
     description:
       'Personal advice from the doctor on daily routine, diet, sleep and seasonal care, based on your body type, so that the benefits of your therapies carry into everyday life.',
